@@ -48,9 +48,9 @@ def extract_text_from_pdf(pdf_file) -> str:
     return "\n".join(text_parts)
 
 
-def parse_with_claude(raw_text: str) -> dict:
+def parse_with_claude(raw_text: str, api_key: str = None) -> dict:
     """Send raw PDF text to Claude API for structured extraction."""
-    client = anthropic.Anthropic()
+    client = anthropic.Anthropic(api_key=api_key)
 
     message = client.messages.create(
         model="claude-sonnet-4-20250514",
