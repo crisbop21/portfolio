@@ -54,7 +54,12 @@ if prompt := st.chat_input("Ask about your portfolio..."):
         message_placeholder = st.empty()
         full_response = ""
 
-        client = anthropic.Anthropic()
+        api_key = st.session_state.get("anthropic_api_key")
+        if not api_key:
+            st.error("Please enter your Anthropic API key in the sidebar.")
+            st.stop()
+
+        client = anthropic.Anthropic(api_key=api_key)
 
         # Build messages for API
         api_messages = [
