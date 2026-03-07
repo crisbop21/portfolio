@@ -48,31 +48,121 @@ def extract_text_from_pdf(pdf_file) -> str:
     return "\n".join(text_parts)
 
 
+EXTRACT_TOOL = {
+    "name": "save_portfolio_data",
+    "description": "Save the extracted portfolio data from the IBKR statement.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "accounts": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "account_id": {"type": "string"},
+                        "name": {"type": "string"},
+                        "currency": {"type": "string"},
+                        "nav_current": {"type": "number"},
+                        "nav_prior": {"type": "number"},
+                        "twr": {"type": "number"},
+                    },
+                },
+            },
+            "open_positions": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "account_id": {"type": "string"},
+                        "symbol": {"type": "string"},
+                        "description": {"type": "string"},
+                        "quantity": {"type": "number"},
+                        "cost_price": {"type": "number"},
+                        "cost_basis": {"type": "number"},
+                        "close_price": {"type": "number"},
+                        "market_value": {"type": "number"},
+                        "currency": {"type": "string"},
+                    },
+                },
+            },
+            "closed_trades": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "account_id": {"type": "string"},
+                        "symbol": {"type": "string"},
+                        "open_date": {"type": "string"},
+                        "close_date": {"type": "string"},
+                        "quantity": {"type": "number"},
+                        "realized_pnl": {"type": "number"},
+                        "short_term": {"type": "boolean"},
+                    },
+                },
+            },
+            "options_positions": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "account_id": {"type": "string"},
+                        "symbol": {"type": "string"},
+                        "description": {"type": "string"},
+                        "quantity": {"type": "number"},
+                        "expiry": {"type": "string"},
+                        "strike": {"type": "number"},
+                        "type": {"type": "string"},
+                        "cost_basis": {"type": "number"},
+                        "market_value": {"type": "number"},
+                    },
+                },
+            },
+            "cash_balances": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "account_id": {"type": "string"},
+                        "currency": {"type": "string"},
+                        "amount": {"type": "number"},
+                    },
+                },
+            },
+            "summary": {
+                "type": "object",
+                "properties": {
+                    "total_nav": {"type": "number"},
+                    "total_nav_prior": {"type": "number"},
+                    "period_start": {"type": "string"},
+                    "period_end": {"type": "string"},
+                },
+            },
+        },
+        "required": ["accounts", "open_positions", "closed_trades", "options_positions", "cash_balances", "summary"],
+    },
+}
+
+
 def parse_with_claude(raw_text: str, api_key: str = None) -> dict:
-    """Send raw PDF text to Claude API for structured extraction."""
+    """Send raw PDF text to Claude API for structured extraction using tool use."""
     client = anthropic.Anthropic(api_key=api_key)
 
     message = client.messages.create(
         model="claude-sonnet-4-20250514",
-        max_tokens=4096,
+        max_tokens=8192,
+        tools=[EXTRACT_TOOL],
+        tool_choice={"type": "tool", "name": "save_portfolio_data"},
         messages=[
             {
                 "role": "user",
-                "content": f"Here is the raw text from an Interactive Brokers activity statement PDF:\n\n{raw_text}\n\nExtract the data as specified.",
+                "content": f"{EXTRACTION_PROMPT}\n\nHere is the raw text from an Interactive Brokers activity statement PDF:\n\n{raw_text}\n\nExtract all data and call the save_portfolio_data tool with the results.",
             }
         ],
-        system=EXTRACTION_PROMPT,
     )
 
-    response_text = message.content[0].text
+    # With tool_choice forced, the response will be a tool_use block
+    for block in message.content:
+        if block.type == "tool_use":
+            return block.input
 
-    # Try to parse JSON, handling potential edge cases
-    try:
-        return json.loads(response_text)
-    except json.JSONDecodeError:
-        # Try to extract JSON from the response if wrapped in other text
-        start = response_text.find("{")
-        end = response_text.rfind("}") + 1
-        if start != -1 and end > start:
-            return json.loads(response_text[start:end])
-        raise ValueError("Could not parse Claude's response as JSON")
+    raise ValueError("Claude did not return structured data")
