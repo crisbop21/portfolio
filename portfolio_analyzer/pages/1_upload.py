@@ -24,9 +24,14 @@ if uploaded_file is not None:
             with st.expander("Raw PDF Text (preview)"):
                 st.text(raw_text[:3000] + ("..." if len(raw_text) > 3000 else ""))
 
+            api_key = st.session_state.get("anthropic_api_key")
+            if not api_key:
+                st.error("Please enter your Anthropic API key in the sidebar.")
+                st.stop()
+
             with st.spinner("Parsing with Claude API... This may take a moment."):
                 try:
-                    parsed = parse_with_claude(raw_text)
+                    parsed = parse_with_claude(raw_text, api_key=api_key)
                     st.session_state.parsed_data = parsed
                     st.session_state.parse_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                     st.success("Statement parsed successfully!")
