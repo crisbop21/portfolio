@@ -37,6 +37,12 @@ with st.sidebar:
         st.info("No data loaded. Upload a PDF on the Upload page.")
 
     st.divider()
+    st.text_input(
+        "Anthropic API Key",
+        type="password",
+        key="anthropic_api_key",
+        help="Required for the AI Analysis Agent page.",
+    )
     st.caption("Built with Streamlit + Claude API")
 
 # Navigation
