@@ -1,0 +1,7 @@
+streamlit
+anthropic
+pdfplumber
+yfinance
+pandas
+plotly
+python-dotenv
