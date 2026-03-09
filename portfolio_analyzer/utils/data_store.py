@@ -37,9 +37,15 @@ def get_cache_info() -> dict | None:
     """Return metadata about the cached data without loading all of it."""
     if not CACHE_FILE.exists():
         return None
-    with open(CACHE_FILE, "r") as f:
-        cache = json.load(f)
-    return {
-        "parsed_at": cache.get("parsed_at"),
-        "source_pdf": cache.get("source_pdf"),
-    }
+    import re
+    try:
+        with open(CACHE_FILE, "r") as f:
+            header = f.read(512)
+        parsed_at = re.search(r'"parsed_at"\s*:\s*"([^"]*)"', header)
+        source_pdf = re.search(r'"source_pdf"\s*:\s*"([^"]*)"', header)
+        return {
+            "parsed_at": parsed_at.group(1) if parsed_at else None,
+            "source_pdf": source_pdf.group(1) if source_pdf else None,
+        }
+    except Exception:
+        return None

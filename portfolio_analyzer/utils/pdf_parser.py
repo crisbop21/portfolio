@@ -143,8 +143,15 @@ EXTRACT_TOOL = {
 }
 
 
+MAX_TEXT_LENGTH = 100_000  # Cap raw text to avoid huge API calls
+
+
 def parse_with_claude(raw_text: str, api_key: str = None) -> dict:
     """Send raw PDF text to Claude API for structured extraction using tool use."""
+    # Truncate very large PDFs to stay within reasonable memory/token limits
+    if len(raw_text) > MAX_TEXT_LENGTH:
+        raw_text = raw_text[:MAX_TEXT_LENGTH]
+
     client = anthropic.Anthropic(api_key=api_key)
 
     message = client.messages.create(
