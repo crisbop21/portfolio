@@ -1,11 +1,11 @@
-import yfinance as yf
 import streamlit as st
-import pandas as pd
 
 
 @st.cache_data(ttl=3600)
 def fetch_stock_info(symbol: str) -> dict:
     """Fetch valuation metrics and info for a single stock symbol."""
+    import yfinance as yf
+
     try:
         ticker = yf.Ticker(symbol)
         info = ticker.info

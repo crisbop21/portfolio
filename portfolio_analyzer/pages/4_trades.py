@@ -1,6 +1,5 @@
 import streamlit as st
 import pandas as pd
-import plotly.express as px
 from utils.calculations import calculate_trade_stats, calculate_holding_days
 
 st.header("Trade History")
@@ -75,6 +74,8 @@ st.dataframe(
 st.divider()
 
 # Charts
+import plotly.express as px
+
 chart_col1, chart_col2 = st.columns(2)
 
 with chart_col1:

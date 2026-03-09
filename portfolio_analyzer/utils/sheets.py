@@ -1,5 +1,4 @@
 import streamlit as st
-import gspread
 import pandas as pd
 from datetime import datetime
 
@@ -7,6 +6,8 @@ from datetime import datetime
 @st.cache_resource(ttl=300)
 def get_gspread_client():
     """Authenticate and return a gspread client using Streamlit secrets."""
+    import gspread
+
     creds = dict(st.secrets["gcp_service_account"])
     return gspread.service_account_from_dict(creds)
 
@@ -32,6 +33,8 @@ def write_worksheet(
     clear_first: bool = True,
 ) -> int:
     """Write a DataFrame to a worksheet. Returns number of rows written."""
+    import gspread
+
     sheet = get_spreadsheet(spreadsheet_name)
 
     try:
