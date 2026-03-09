@@ -1,3 +1,12 @@
+import sys
+from pathlib import Path
+
+# Ensure the app directory is on sys.path so `from utils.xxx` works
+# regardless of how Streamlit Cloud sets the working directory
+_app_dir = str(Path(__file__).resolve().parent)
+if _app_dir not in sys.path:
+    sys.path.insert(0, _app_dir)
+
 import streamlit as st
 from datetime import datetime
 
