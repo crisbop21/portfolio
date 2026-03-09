@@ -47,11 +47,13 @@ def _build_compact_context(data: dict) -> str:
 
     cash = data.get("cash_balances", [])
     if cash:
-        lines.append(f"\nCASH: {', '.join(f'{c.get('currency')} ${c.get('amount', 0):,.2f}' for c in cash)}")
+        cash_parts = [f"{c.get('currency')} ${c.get('amount', 0):,.2f}" for c in cash]
+        lines.append(f"\nCASH: {', '.join(cash_parts)}")
 
     accounts = data.get("accounts", [])
     if accounts:
-        lines.append(f"\nACCOUNTS: {', '.join(a.get('account_id', '') for a in accounts)}")
+        acct_ids = [a.get("account_id", "") for a in accounts]
+        lines.append(f"\nACCOUNTS: {', '.join(acct_ids)}")
 
     return "\n".join(lines)
 
