@@ -51,24 +51,15 @@ col5.metric("Positions", num_positions)
 
 st.divider()
 
-# Charts
-import plotly.express as px
-
+# Charts — using Streamlit built-in (Altair-based, no extra deps)
 chart_col1, chart_col2 = st.columns(2)
 
 with chart_col1:
     st.subheader("Allocation by Symbol")
     alloc_df = calculate_allocation(positions)
     if not alloc_df.empty:
-        fig = px.pie(
-            alloc_df,
-            values="market_value",
-            names="symbol",
-            template="plotly_dark",
-            hole=0.3,
-        )
-        fig.update_traces(textposition="inside", textinfo="percent+label")
-        st.plotly_chart(fig, use_container_width=True)
+        chart_df = alloc_df[["symbol", "weight_pct"]].sort_values("weight_pct", ascending=False)
+        st.bar_chart(chart_df, x="symbol", y="weight_pct", horizontal=True)
     else:
         st.info("No position data available.")
 
@@ -76,15 +67,7 @@ with chart_col2:
     st.subheader("Allocation by Asset Type")
     asset_df = get_asset_type_allocation(data)
     if not asset_df.empty:
-        fig = px.pie(
-            asset_df,
-            values="market_value",
-            names="asset_type",
-            template="plotly_dark",
-            hole=0.3,
-        )
-        fig.update_traces(textposition="inside", textinfo="percent+label")
-        st.plotly_chart(fig, use_container_width=True)
+        st.bar_chart(asset_df, x="asset_type", y="weight_pct")
     else:
         st.info("No allocation data available.")
 
@@ -93,18 +76,8 @@ st.subheader("Unrealized P&L by Position")
 pnl_df = calculate_unrealized_pnl(positions)
 if not pnl_df.empty:
     pnl_df = pnl_df.sort_values("unrealized_pnl")
-    colors = ["#ef4444" if v < 0 else "#22c55e" for v in pnl_df["unrealized_pnl"]]
-    fig = px.bar(
-        pnl_df,
-        x="symbol",
-        y="unrealized_pnl",
-        template="plotly_dark",
-        labels={"unrealized_pnl": "Unrealized P&L ($)", "symbol": "Symbol"},
-        color="unrealized_pnl",
-        color_continuous_scale=["#ef4444", "#fbbf24", "#22c55e"],
-    )
-    fig.update_layout(coloraxis_showscale=False)
-    st.plotly_chart(fig, use_container_width=True)
+    chart_data = pnl_df[["symbol", "unrealized_pnl"]].copy()
+    st.bar_chart(chart_data, x="symbol", y="unrealized_pnl")
 else:
     st.info("No position data for P&L chart.")
 
