@@ -1,0 +1,12 @@
+# Streamlit secrets (contains credentials - never commit)
+.streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# Data
+*.pdf
+portfolio_analyzer/data/portfolio_cache.json
