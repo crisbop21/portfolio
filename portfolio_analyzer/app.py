@@ -51,6 +51,7 @@ overview_page = st.Page("pages/2_overview.py", title="Portfolio Overview", icon=
 positions_page = st.Page("pages/3_positions.py", title="Positions & Valuation", icon="💹")
 trades_page = st.Page("pages/4_trades.py", title="Trade History", icon="📈")
 agent_page = st.Page("pages/5_agent.py", title="AI Analysis Agent", icon="🤖")
+sheets_page = st.Page("pages/6_sheets_sync.py", title="Google Sheets Sync", icon="📋")
 
-pg = st.navigation([upload_page, overview_page, positions_page, trades_page, agent_page])
+pg = st.navigation([upload_page, overview_page, positions_page, trades_page, agent_page, sheets_page])
 pg.run()

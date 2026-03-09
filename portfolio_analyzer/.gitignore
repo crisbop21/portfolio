@@ -1,0 +1,13 @@
+# Portfolio data files (contain sensitive financial info)
+data/*.pdf
+data/*.json
+
+# Keep the data directory itself
+!data/.gitkeep
+
+# Environment
+.env
+__pycache__/
+
+# Streamlit secrets
+.streamlit/secrets.toml
