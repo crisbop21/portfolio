@@ -10,7 +10,7 @@ if not st.session_state.get("parsed_data"):
 # --- Configuration ---
 spreadsheet_name = st.text_input(
     "Google Spreadsheet Name",
-    value="IBKR Portfolio",
+    value="IBKR Template",
     help="The exact name of your Google Sheet. Make sure it's shared with your service account email.",
 )
 
@@ -42,7 +42,7 @@ with col2:
 
     worksheet_name = st.selectbox(
         "Worksheet",
-        ["Positions", "Options", "Trades", "Cash", "Accounts", "Summary"],
+        ["Current_port", "Positions", "Options", "Trades", "Cash", "Accounts", "Summary"],
     )
 
     if st.button("Load Worksheet"):

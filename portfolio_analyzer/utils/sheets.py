@@ -61,11 +61,11 @@ def sync_portfolio_to_sheets(parsed_data: dict, spreadsheet_name: str) -> dict:
     """
     results = {}
 
-    # Open positions
+    # Open positions -> Current_port tab
     positions = parsed_data.get("open_positions", [])
     if positions:
         df = pd.DataFrame(positions)
-        results["Positions"] = write_worksheet(spreadsheet_name, "Positions", df)
+        results["Current_port"] = write_worksheet(spreadsheet_name, "Current_port", df)
 
     # Options positions
     options = parsed_data.get("options_positions", [])
