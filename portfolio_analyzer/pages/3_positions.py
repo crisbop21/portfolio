@@ -18,6 +18,7 @@ if not positions:
 
 # Account filter
 account_ids = list({p.get("account_id", "") for p in positions})
+selected_account = "All Accounts"
 if len(account_ids) > 1:
     selected_account = st.selectbox(
         "Filter by Account",
@@ -29,9 +30,16 @@ if len(account_ids) > 1:
 # Get unique stock symbols (exclude options-like symbols)
 symbols = list({p["symbol"] for p in positions if p.get("symbol")})
 
-# Fetch market data
-with st.spinner(f"Fetching live market data for {len(symbols)} symbols..."):
-    market_data = fetch_multiple_stocks(symbols)
+# Fetch market data lazily — only on button click or if cached
+if "market_data_cache" not in st.session_state:
+    st.session_state.market_data_cache = {}
+
+market_data = st.session_state.market_data_cache
+
+if st.button("Refresh Market Data") or not market_data:
+    with st.spinner(f"Fetching live market data for {len(symbols)} symbols..."):
+        market_data = fetch_multiple_stocks(symbols)
+        st.session_state.market_data_cache = market_data
 
 # Build enriched table
 rows = []

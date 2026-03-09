@@ -14,6 +14,8 @@ st.header("Upload & Parse IBKR Statement")
 
 def _parse_and_cache(pdf_source, pdf_name: str, api_key: str):
     """Parse a PDF and save the result to both session state and disk cache."""
+    import gc
+
     with st.spinner("Extracting text from PDF..."):
         raw_text = extract_text_from_pdf(pdf_source)
 
@@ -21,23 +23,30 @@ def _parse_and_cache(pdf_source, pdf_name: str, api_key: str):
         st.error("Could not extract any text from the PDF. Please ensure it's a valid IBKR statement.")
         return
 
-    st.success(f"Extracted {len(raw_text):,} characters from PDF.")
+    text_len = len(raw_text)
+    st.success(f"Extracted {text_len:,} characters from PDF.")
 
     with st.expander("Raw PDF Text (preview)"):
-        st.text(raw_text[:3000] + ("..." if len(raw_text) > 3000 else ""))
+        st.text(raw_text[:3000] + ("..." if text_len > 3000 else ""))
 
     with st.spinner("Parsing with Claude API... This may take a moment."):
         try:
             parsed = parse_with_claude(raw_text, api_key=api_key)
-            st.session_state.parsed_data = parsed
-            st.session_state.parse_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            save_cached_data(parsed, pdf_name)
-            st.success("Statement parsed and cached successfully!")
         except Exception as e:
             st.error(f"Error parsing statement: {e}")
             parsed = None
+        finally:
+            # Free raw text immediately after parsing
+            del raw_text
+            gc.collect()
 
     if parsed:
+        st.session_state.parsed_data = parsed
+        st.session_state.parse_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        # Clear stale caches
+        st.session_state.pop("market_data_cache", None)
+        save_cached_data(parsed, pdf_name)
+        st.success("Statement parsed and cached successfully!")
         _show_preview(parsed)
 
 
@@ -135,7 +144,10 @@ if st.session_state.get("parsed_data"):
     st.divider()
     st.success("Data is loaded and ready. Navigate to other pages to view analysis.")
     if st.button("Clear Data"):
+        import gc
         st.session_state.parsed_data = None
         st.session_state.parse_time = None
         st.session_state.chat_history = []
+        st.session_state.pop("market_data_cache", None)
+        gc.collect()
         st.rerun()
