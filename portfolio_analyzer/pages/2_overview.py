@@ -1,6 +1,5 @@
 import streamlit as st
 import pandas as pd
-import plotly.express as px
 from utils.calculations import (
     calculate_total_unrealized_pnl,
     calculate_total_realized_pnl,
@@ -53,6 +52,8 @@ col5.metric("Positions", num_positions)
 st.divider()
 
 # Charts
+import plotly.express as px
+
 chart_col1, chart_col2 = st.columns(2)
 
 with chart_col1:

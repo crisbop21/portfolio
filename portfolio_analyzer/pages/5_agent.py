@@ -1,6 +1,4 @@
 import streamlit as st
-import anthropic
-import json
 
 st.header("AI Analysis Agent")
 
@@ -93,6 +91,7 @@ if prompt := st.chat_input("Ask about your portfolio..."):
             st.error("Please enter your Anthropic API key in the sidebar.")
             st.stop()
 
+        import anthropic
         client = anthropic.Anthropic(api_key=api_key)
 
         # Trim chat history to limit memory

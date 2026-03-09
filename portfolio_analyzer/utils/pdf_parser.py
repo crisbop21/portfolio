@@ -1,5 +1,3 @@
-import pdfplumber
-import anthropic
 import json
 import os
 from dotenv import load_dotenv
@@ -39,6 +37,8 @@ Important:
 
 def extract_text_from_pdf(pdf_file) -> str:
     """Extract raw text from a PDF file using pdfplumber."""
+    import pdfplumber
+
     text_parts = []
     with pdfplumber.open(pdf_file) as pdf:
         for page in pdf.pages:
@@ -148,6 +148,8 @@ MAX_TEXT_LENGTH = 100_000  # Cap raw text to avoid huge API calls
 
 def parse_with_claude(raw_text: str, api_key: str = None) -> dict:
     """Send raw PDF text to Claude API for structured extraction using tool use."""
+    import anthropic
+
     # Truncate very large PDFs to stay within reasonable memory/token limits
     if len(raw_text) > MAX_TEXT_LENGTH:
         raw_text = raw_text[:MAX_TEXT_LENGTH]

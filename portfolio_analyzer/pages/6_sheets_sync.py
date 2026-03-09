@@ -1,6 +1,5 @@
 import streamlit as st
 import pandas as pd
-from utils.sheets import sync_portfolio_to_sheets, read_worksheet
 
 st.header("Google Sheets Sync")
 
@@ -56,6 +55,7 @@ st.caption(
 if st.button("Push Data to Sheets", type="primary", use_container_width=True):
     with st.spinner("Pushing data to Google Sheets..."):
         try:
+            from utils.sheets import sync_portfolio_to_sheets
             results = sync_portfolio_to_sheets(data, spreadsheet_name)
             if results:
                 st.success("Sync complete!")
@@ -109,6 +109,7 @@ worksheet_name = st.selectbox(
 if st.button("Load Worksheet"):
     with st.spinner(f"Reading {worksheet_name}..."):
         try:
+            from utils.sheets import read_worksheet
             df = read_worksheet(spreadsheet_name, worksheet_name)
             if df.empty:
                 st.info("Worksheet is empty.")
