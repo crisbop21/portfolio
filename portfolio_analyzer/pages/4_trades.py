@@ -73,40 +73,21 @@ st.dataframe(
 
 st.divider()
 
-# Charts
-import plotly.express as px
-
+# Charts — using Streamlit built-in (no plotly needed)
 chart_col1, chart_col2 = st.columns(2)
 
 with chart_col1:
     st.subheader("Realized P&L by Symbol")
-    pnl_by_symbol = trades_df.groupby("symbol")["realized_pnl"].sum().reset_index()
-    pnl_by_symbol = pnl_by_symbol.sort_values("realized_pnl")
-    fig = px.bar(
-        pnl_by_symbol,
-        x="symbol",
-        y="realized_pnl",
-        template="plotly_dark",
-        labels={"realized_pnl": "Realized P&L ($)", "symbol": "Symbol"},
-        color="realized_pnl",
-        color_continuous_scale=["#ef4444", "#fbbf24", "#22c55e"],
-    )
-    fig.update_layout(coloraxis_showscale=False)
-    st.plotly_chart(fig, use_container_width=True)
+    if "symbol" in trades_df.columns and "realized_pnl" in trades_df.columns:
+        pnl_by_symbol = trades_df.groupby("symbol")["realized_pnl"].sum().reset_index()
+        pnl_by_symbol = pnl_by_symbol.sort_values("realized_pnl")
+        st.bar_chart(pnl_by_symbol, x="symbol", y="realized_pnl")
 
 with chart_col2:
     st.subheader("Monthly P&L")
-    trades_df["close_month"] = pd.to_datetime(trades_df["close_date"], errors="coerce").dt.to_period("M")
-    monthly_pnl = trades_df.groupby("close_month")["realized_pnl"].sum().reset_index()
-    monthly_pnl["close_month"] = monthly_pnl["close_month"].astype(str)
-    fig = px.bar(
-        monthly_pnl,
-        x="close_month",
-        y="realized_pnl",
-        template="plotly_dark",
-        labels={"realized_pnl": "Realized P&L ($)", "close_month": "Month"},
-        color="realized_pnl",
-        color_continuous_scale=["#ef4444", "#fbbf24", "#22c55e"],
-    )
-    fig.update_layout(coloraxis_showscale=False)
-    st.plotly_chart(fig, use_container_width=True)
+    if "close_date" in trades_df.columns:
+        trades_df["close_month"] = pd.to_datetime(
+            trades_df["close_date"], errors="coerce"
+        ).dt.to_period("M").astype(str)
+        monthly_pnl = trades_df.groupby("close_month")["realized_pnl"].sum().reset_index()
+        st.bar_chart(monthly_pnl, x="close_month", y="realized_pnl")

@@ -1,7 +1,6 @@
 import streamlit as st
 import pandas as pd
 from datetime import datetime
-from utils.pdf_parser import extract_text_from_pdf, parse_with_claude
 from utils.data_store import (
     get_pdf_path,
     load_cached_data,
@@ -15,6 +14,7 @@ st.header("Upload & Parse IBKR Statement")
 def _parse_and_cache(pdf_source, pdf_name: str, api_key: str):
     """Parse a PDF and save the result to both session state and disk cache."""
     import gc
+    from utils.pdf_parser import extract_text_from_pdf, parse_with_claude
 
     with st.spinner("Extracting text from PDF..."):
         raw_text = extract_text_from_pdf(pdf_source)

@@ -1,9 +1,3 @@
-import json
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
-
 EXTRACTION_PROMPT = """You are a financial data extractor. Extract all portfolio data from this \
 Interactive Brokers activity statement and return ONLY valid JSON, no markdown, \
 no explanation. Return this exact structure:
